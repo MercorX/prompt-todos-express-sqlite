@@ -1,16 +1,19 @@
 var express = require('express');
 var router = express.Router();
 var db = require('../db');
+var validate = require('../lib/validate');
 
 function fetchTodos(req, res, next) {
   db.all('SELECT * FROM todos', [], function(err, rows) {
     if (err) { return next(err); }
-    
+
     var todos = rows.map(function(row) {
       return {
         id: row.id,
         title: row.title,
         completed: row.completed == 1 ? true : false,
+        priority: row.priority || 'medium',
+        dueDate: row.due_date || null,
         url: '/' + row.id
       }
     });
@@ -46,9 +49,19 @@ router.post('/', function(req, res, next) {
   if (req.body.title !== '') { return next(); }
   return res.redirect('/' + (req.body.filter || ''));
 }, function(req, res, next) {
-  db.run('INSERT INTO todos (title, completed) VALUES (?, ?)', [
+  var priority = validate.parsePriority(req.body.priority);
+  if (priority === null) {
+    return res.status(400).send('Invalid priority. Must be low, medium, or high.');
+  }
+  var dueDate = validate.parseDueDate(req.body.due_date);
+  if (dueDate === false) {
+    return res.status(400).send('Invalid due_date. Must be a valid date in YYYY-MM-DD format.');
+  }
+  db.run('INSERT INTO todos (title, completed, priority, due_date) VALUES (?, ?, ?, ?)', [
     req.body.title,
-    req.body.completed == true ? 1 : null
+    req.body.completed == true ? 1 : null,
+    priority,
+    dueDate
   ], function(err) {
     if (err) { return next(err); }
     return res.redirect('/' + (req.body.filter || ''));
@@ -67,9 +80,19 @@ router.post('/:id(\\d+)', function(req, res, next) {
     return res.redirect('/' + (req.body.filter || ''));
   });
 }, function(req, res, next) {
-  db.run('UPDATE todos SET title = ?, completed = ? WHERE id = ?', [
+  var priority = validate.parsePriority(req.body.priority);
+  if (priority === null) {
+    return res.status(400).send('Invalid priority. Must be low, medium, or high.');
+  }
+  var dueDate = validate.parseDueDate(req.body.due_date);
+  if (dueDate === false) {
+    return res.status(400).send('Invalid due_date. Must be a valid date in YYYY-MM-DD format.');
+  }
+  db.run('UPDATE todos SET title = ?, completed = ?, priority = ?, due_date = ? WHERE id = ?', [
     req.body.title,
     req.body.completed !== undefined ? 1 : null,
+    priority,
+    dueDate,
     req.params.id
   ], function(err) {
     if (err) { return next(err); }

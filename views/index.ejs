@@ -11,8 +11,16 @@
 		<section class="todoapp">
 			<header class="header">
 				<h1>todos</h1>
-				<form action="/" method="post">
+				<form action="/" method="post" class="new-todo-form">
 					<input class="new-todo" name="title" placeholder="What needs to be done?" autofocus>
+					<div class="new-todo-meta">
+						<select name="priority" class="todo-priority">
+							<option value="low">Low</option>
+							<option value="medium" selected>Medium</option>
+							<option value="high">High</option>
+						</select>
+						<input type="date" name="due_date" class="todo-due-date">
+					</div>
 					<% if (filter) { %>
 					<input type="hidden" name="filter" value="<%= filter %>"/>
 					<% } %>
@@ -34,9 +42,19 @@
 							<div class="view">
 								<input class="toggle" type="checkbox" name="completed" <%- todo.completed ? 'checked' : '' %> onchange="this.form.submit();">
 								<label ondblclick="this.closest('li').className = this.closest('li').className + ' editing'; this.closest('li').querySelector('input.edit').focus(); this.closest('li').querySelector('input.edit').value = ''; this.closest('li').querySelector('input.edit').value = '<%= todo.title %>';"><%= todo.title %></label>
+								<span class="todo-priority-badge priority-<%= todo.priority %>"><%= todo.priority %></span>
+								<% if (todo.dueDate) { %><span class="todo-due-date-badge">Due: <%= todo.dueDate %></span><% } %>
 								<button class="destroy" form="delete-<%= todo.id %>"></button>
 							</div>
 							<input class="edit" name="title" value="<%= todo.title %>" onkeyup="if (event.keyCode == 27) { this.setAttribute('data-esc', ''); this.closest('li').className = this.closest('li').className.replace('editing', ''); }" onblur="if (this.getAttribute('data-esc') !== null) { return this.removeAttribute('data-esc'); } this.form.submit();">
+							<div class="edit-meta">
+								<select name="priority" class="todo-priority" onchange="this.form.submit()">
+									<option value="low" <%- todo.priority === 'low' ? 'selected' : '' %>>Low</option>
+									<option value="medium" <%- todo.priority === 'medium' ? 'selected' : '' %>>Medium</option>
+									<option value="high" <%- todo.priority === 'high' ? 'selected' : '' %>>High</option>
+								</select>
+								<input type="date" name="due_date" class="todo-due-date" value="<%= todo.dueDate || '' %>" onchange="this.form.submit()">
+							</div>
 							<% if (filter) { %>
 							<input type="hidden" name="filter" value="<%= filter %>"/>
 							<% } %>

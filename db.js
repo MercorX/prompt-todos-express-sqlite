@@ -9,8 +9,13 @@ db.serialize(function() {
   db.run("CREATE TABLE IF NOT EXISTS todos ( \
     id INTEGER PRIMARY KEY, \
     title TEXT NOT NULL, \
-    completed INTEGER \
+    completed INTEGER, \
+    priority TEXT NOT NULL DEFAULT 'medium', \
+    due_date TEXT \
   )");
+  // Migrate existing databases that predate the priority/due_date columns.
+  db.run("ALTER TABLE todos ADD COLUMN priority TEXT NOT NULL DEFAULT 'medium'", function() {});
+  db.run("ALTER TABLE todos ADD COLUMN due_date TEXT", function() {});
 });
 
 module.exports = db;
