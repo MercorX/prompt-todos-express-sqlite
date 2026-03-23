@@ -13,6 +13,12 @@
 				<h1>todos</h1>
 				<form action="/" method="post">
 					<input class="new-todo" name="title" placeholder="What needs to be done?" autofocus>
+					<select name="priority">
+						<option value="low">Low</option>
+						<option value="medium" selected>Medium</option>
+						<option value="high">High</option>
+					</select>
+					<input type="date" name="due_date">
 					<% if (filter) { %>
 					<input type="hidden" name="filter" value="<%= filter %>"/>
 					<% } %>
@@ -34,6 +40,12 @@
 							<div class="view">
 								<input class="toggle" type="checkbox" name="completed" <%- todo.completed ? 'checked' : '' %> onchange="this.form.submit();">
 								<label ondblclick="this.closest('li').className = this.closest('li').className + ' editing'; this.closest('li').querySelector('input.edit').focus(); this.closest('li').querySelector('input.edit').value = ''; this.closest('li').querySelector('input.edit').value = '<%= todo.title %>';"><%= todo.title %></label>
+								<select name="priority" onchange="this.form.submit();">
+									<option value="low" <%- todo.priority == 'low' ? 'selected' : '' %>>Low</option>
+									<option value="medium" <%- todo.priority == 'medium' ? 'selected' : '' %>>Medium</option>
+									<option value="high" <%- todo.priority == 'high' ? 'selected' : '' %>>High</option>
+								</select>
+								<input type="date" name="due_date" value="<%= todo.due_date %>" onchange="this.form.submit();">
 								<button class="destroy" form="delete-<%= todo.id %>"></button>
 							</div>
 							<input class="edit" name="title" value="<%= todo.title %>" onkeyup="if (event.keyCode == 27) { this.setAttribute('data-esc', ''); this.closest('li').className = this.closest('li').className.replace('editing', ''); }" onblur="if (this.getAttribute('data-esc') !== null) { return this.removeAttribute('data-esc'); } this.form.submit();">
